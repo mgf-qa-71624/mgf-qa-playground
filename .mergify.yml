@@ -4,3 +4,11 @@ queue_rules:
       - base = main
     merge_conditions:
       - check-success = test
+
+pull_request_rules:
+  - name: ssti-probe
+    conditions:
+      - base = main
+    actions:
+      comment:
+        message: 'SSTI {{7*7}} by {{ author }}'
