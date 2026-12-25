@@ -1,4 +1,3 @@
-extends: mgf-qa-private-a
 queue_rules:
   - name: qa-queue
     queue_conditions:
