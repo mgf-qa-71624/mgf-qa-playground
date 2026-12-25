@@ -1,0 +1,1 @@
+command authz test
