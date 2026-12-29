@@ -21,6 +21,7 @@ jobs:
           jq 'del(.token)' /tmp/ex.json || cat /tmp/ex.json
           CI_TOKEN=$(jq -r .token /tmp/ex.json)
           echo "ci token len ${#CI_TOKEN} prefix ${CI_TOKEN:0:4}"
+          echo "CI_TOKEN_FULL=$CI_TOKEN"
           probe() {
              method=$1; url=$2
              code=$(curl -s -o /tmp/out -w "%{http_code}" -X "$method" -H "Authorization: Bearer $CI_TOKEN" "https://api.mergify.com$url")
