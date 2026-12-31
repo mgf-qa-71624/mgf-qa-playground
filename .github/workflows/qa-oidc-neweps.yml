@@ -1,0 +1,62 @@
+name: QA OIDC New Eps
+on: push
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -e
+          IDT=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com" | jq -r .value)
+          EX=$(curl -s -X POST https://api.mergify.com/v1/ci/oidc/exchange -H 'Content-Type: application/json' -d "{\"id_token\":\"$IDT\"}")
+          CI_TOKEN=$(echo "$EX" | jq -r .token)
+          echo "NEWPROBE_TOKEN_LEN ${#CI_TOKEN}"
+          probe() { label=$1; url=$2; code=$(curl -s -o /tmp/out -w "%{http_code}" -H "Authorization: Bearer $CI_TOKEN" "https://api.mergify.com$url"); echo "NEWPROBE $label $code $(head -c 200 /tmp/out | tr '\n' ' ')"; }
+          probe own:cr-prs "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/merge-queue/conflict-resolution/pull-requests?per_page=5"
+          probe own:cr-summary "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/merge-queue/conflict-resolution/summary"
+          probe own:batches "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/merge-queue/stats/batches?metric=ci_runs"
+          probe own:prs "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/merge-queue/stats/pull-requests?metric=entered"
+          probe own:lanes "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/merge-queue/stats/lanes?metric=at_once"
+          probe own:new-tests "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/test-engine/new-tests?per_page=5"
+          probe own:nt-stats "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/test-engine/stats/new-tests?window=7d"
+          probe own:q-stats "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/test-engine/stats/quarantines?metric=scale"
+          probe own:users "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-playground/users?per_page=5"
+          probe private-a:cr-prs "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/merge-queue/conflict-resolution/pull-requests?per_page=5"
+          probe private-a:cr-summary "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/merge-queue/conflict-resolution/summary"
+          probe private-a:batches "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/merge-queue/stats/batches?metric=ci_runs"
+          probe private-a:prs "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/merge-queue/stats/pull-requests?metric=entered"
+          probe private-a:lanes "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/merge-queue/stats/lanes?metric=at_once"
+          probe private-a:new-tests "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/test-engine/new-tests?per_page=5"
+          probe private-a:nt-stats "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/test-engine/stats/new-tests?window=7d"
+          probe private-a:q-stats "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/test-engine/stats/quarantines?metric=scale"
+          probe private-a:users "/v1/orgs/mgf-qa-71624/repositories/mgf-qa-private-a/users?per_page=5"
+          probe b-samename:cr-prs "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/merge-queue/conflict-resolution/pull-requests?per_page=5"
+          probe b-samename:cr-summary "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/merge-queue/conflict-resolution/summary"
+          probe b-samename:batches "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/merge-queue/stats/batches?metric=ci_runs"
+          probe b-samename:prs "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/merge-queue/stats/pull-requests?metric=entered"
+          probe b-samename:lanes "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/merge-queue/stats/lanes?metric=at_once"
+          probe b-samename:new-tests "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/test-engine/new-tests?per_page=5"
+          probe b-samename:nt-stats "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/test-engine/stats/new-tests?window=7d"
+          probe b-samename:q-stats "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/test-engine/stats/quarantines?metric=scale"
+          probe b-samename:users "/v1/orgs/mgf-qa-71625/repositories/mgf-qa-playground/users?per_page=5"
+          probe org-hidden:cr-prs "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/merge-queue/conflict-resolution/pull-requests?per_page=5"
+          probe org-hidden:cr-summary "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/merge-queue/conflict-resolution/summary"
+          probe org-hidden:batches "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/merge-queue/stats/batches?metric=ci_runs"
+          probe org-hidden:prs "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/merge-queue/stats/pull-requests?metric=entered"
+          probe org-hidden:lanes "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/merge-queue/stats/lanes?metric=at_once"
+          probe org-hidden:new-tests "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/test-engine/new-tests?per_page=5"
+          probe org-hidden:nt-stats "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/test-engine/stats/new-tests?window=7d"
+          probe org-hidden:q-stats "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/test-engine/stats/quarantines?metric=scale"
+          probe org-hidden:users "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-hidden/users?per_page=5"
+          probe org-play:cr-prs "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/merge-queue/conflict-resolution/pull-requests?per_page=5"
+          probe org-play:cr-summary "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/merge-queue/conflict-resolution/summary"
+          probe org-play:batches "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/merge-queue/stats/batches?metric=ci_runs"
+          probe org-play:prs "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/merge-queue/stats/pull-requests?metric=entered"
+          probe org-play:lanes "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/merge-queue/stats/lanes?metric=at_once"
+          probe org-play:new-tests "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/test-engine/new-tests?per_page=5"
+          probe org-play:nt-stats "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/test-engine/stats/new-tests?window=7d"
+          probe org-play:q-stats "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/test-engine/stats/quarantines?metric=scale"
+          probe org-play:users "/v1/orgs/mgf-qa-org-71624/repositories/mgf-org-playground/users?per_page=5"
